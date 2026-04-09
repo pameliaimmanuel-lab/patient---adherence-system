@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CareTrack AI</title>
+</head>
+<body>
+    <h1>Patient Adherence System</h1>
+
+    <input type="text" id="name" placeholder="Patient Name">
+    <button onclick="addPatient()">Add Patient</button>
+
+    <h2>Patients</h2>
+    <div id="patients"></div>
+
+<script>
+const API = "http://localhost:5000";
+
+// Add patient
+async function addPatient() {
+    let name = document.getElementById("name").value;
+
+    await fetch(API + "/addPatient", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ name })
+    });
+
+    loadPatients();
+}
+
+// Load patients
+async function loadPatients() {
+    let res = await fetch(API + "/patients");
+    let data = await res.json();
+
+    let html = "";
+
+    data.forEach(p => {
+        html += `
+            <div style="border:1px solid black; margin:10px; padding:10px;">
+                <h3>${p.name}</h3>
+                <p>Score: ${p.adherenceScore}</p>
+                <button onclick="update(${p.id}, 'taken')">Taken</button>
+                <button onclick="update(${p.id}, 'missed')">Missed</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("patients").innerHTML = html;
+}
+
+// Update medication
+async function update(id, status) {
+    let res = await fetch(API + "/updateMed", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ id, status })
+    });
+
+    let data = await res.json();
+
+    if (data.alert) {
+        alert(data.alert);
+    }
+
+    loadPatients();
+}
+
+loadPatients();
+</script>
+</body>
+</html>
